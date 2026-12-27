@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>GOAT DISTRICT</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb9c8;font-family:Arial,Helvetica,sans-serif}canvas{display:block}
+    #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}#brand{position:absolute;top:20px;left:24px;font-size:24px;font-weight:900;font-style:italic;letter-spacing:-1px}#brand span{color:#d5ff45}#stats{position:absolute;right:20px;top:18px;text-align:right;font-weight:800;font-size:13px}#wanted{color:#ffd84d;font-size:19px;letter-spacing:5px;margin-top:5px}
+    #objective{position:absolute;left:24px;bottom:72px;background:rgba(10,20,25,.72);border-left:4px solid #d5ff45;padding:10px 14px;max-width:280px;backdrop-filter:blur(8px)}#objective b{display:block;color:#d5ff45;font-size:11px;text-transform:uppercase}#objective span{font-size:15px}
+    #prompt{position:absolute;left:50%;bottom:42%;transform:translateX(-50%);background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:10px 16px;font-weight:800;opacity:0;transition:.15s}#prompt.show{opacity:1}
+    #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid white;border-radius:50%;transform:translate(-50%,-50%);opacity:.7}
+    #toast{position:absolute;left:50%;top:15%;transform:translateX(-50%) scale(.9);background:#d5ff45;color:#182014;padding:9px 18px;border-radius:30px;font-weight:900;opacity:0;transition:.25s}#toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+    #minimap{position:absolute;right:20px;bottom:20px;width:150px;height:150px;border:3px solid rgba(255,255,255,.9);border-radius:50%;overflow:hidden;background:#789c78;box-shadow:0 4px 12px #0005}#mapgrid{position:absolute;inset:-80px;background:linear-gradient(90deg,#9a9a91 5%,transparent 5%,transparent 95%,#9a9a91 95%),linear-gradient(#9a9a91 5%,transparent 5%,transparent 95%,#9a9a91 95%);background-size:70px 70px;transform:rotate(0deg)}#maparrow{position:absolute;left:68px;top:64px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:18px solid #fff;filter:drop-shadow(0 2px 2px #000);z-index:2}
+    #start{position:absolute;inset:0;background:linear-gradient(90deg,#111b1dbb,#111b1d22);display:flex;align-items:center;padding-left:7%;pointer-events:auto}#startcard{color:white;max-width:480px}#startcard h1{font-size:72px;line-height:.82;margin:0 0 20px;font-style:italic;text-transform:uppercase;text-shadow:4px 5px 0 #0009}#startcard h1 span{color:#d5ff45}#startcard p{font-size:18px;max-width:420px;line-height:1.4}#start button{border:0;background:#d5ff45;color:#1c2418;font-weight:900;font-size:18px;padding:14px 28px;border-radius:3px;cursor:pointer;box-shadow:5px 5px 0 #607d20}
+    #controls{position:absolute;bottom:20px;left:24px;font-size:11px;color:#e7eeec;font-weight:bold;line-height:1.8}kbd{background:#172126;border:1px solid #69777c;border-radius:3px;padding:2px 6px;margin-right:4px}
+    #touch{display:none;position:absolute;inset:0;pointer-events:none} .stick{position:absolute;bottom:28px;width:120px;height:120px;border:2px solid #ffffff55;border-radius:50%;pointer-events:auto}.stick:after{content:'';position:absolute;width:50px;height:50px;border-radius:50%;background:#ffffff88;left:35px;top:35px}#stickL{left:20px}#stickR{right:20px}#acts{position:absolute;right:150px;bottom:30px;display:flex;gap:8px;pointer-events:auto}.touchbtn{width:58px;height:58px;border-radius:50%;border:2px solid #fff8;background:#1118;color:white;font-weight:bold}
+    @media(max-width:700px){#brand{font-size:18px;top:12px;left:14px}#stats{right:12px;top:10px}#objective{left:12px;bottom:160px;max-width:220px}#controls{display:none}#minimap{width:105px;height:105px;right:12px;top:55px}#maparrow{left:46px;top:43px}#touch{display:block}#cross{display:none}#startcard h1{font-size:48px}#start{padding:7%}}
+  </style>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="hud"><div id="brand">GOAT <span>DISTRICT</span></div><div id="stats"><div id="cash">$ 1,250</div><div id="wanted">★ ☆ ☆ ☆ ☆</div></div><div id="objective"><b>Mission active</b><span>Explorer le quartier</span></div><div id="cross"></div><div id="prompt"></div><div id="toast"></div><div id="controls"><kbd>WASD</kbd> Déplacer &nbsp; <kbd>Shift</kbd> Courir<br><kbd>E</kbd> Conduire / Sortir &nbsp; <kbd>F</kbd> Lécher / Attaque &nbsp; <kbd>Souris</kbd> Caméra</div><div id="minimap"><div id="mapgrid"></div><div id="maparrow"></div></div><div id="touch"><div id="stickL" class="stick"></div><div id="stickR" class="stick"></div><div id="acts"><button class="touchbtn" id="actE">ACTION</button><button class="touchbtn" id="actF">F</button></div></div></div>
+<div id="start"><div id="startcard"><h1>GOAT <span>DISTRICT</span></h1><p>Une ville ouverte. Une chèvre imprévisible.<br>Conduisez, explorez et semez le chaos.</p><button id="play">JOUER MAINTENANT</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91adc0);scene.fog=new THREE.Fog(0x91adc0,85,420);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbfdfff,0x50613a,2.0));const sun=new THREE.DirectionalLight(0xffefd2,3);sun.position.set(-90,140,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=sun.shadow.camera.bottom=-180;sun.shadow.camera.right=sun.shadow.camera.top=180;scene.add(sun);
+
+const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),mat(0x7e9864));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// roads grid
+const roadMat=mat(0x35393a);for(let i=-360;i<=360;i+=120){let r=new THREE.Mesh(new THREE.PlaneGeometry(34,740),roadMat);r.rotation.x=-Math.PI/2;r.position.set(i,.012,0);r.receiveShadow=true;scene.add(r);r=new THREE.Mesh(new THREE.PlaneGeometry(740,34),roadMat);r.rotation.x=-Math.PI/2;r.position.set(0,.013,i);r.receiveShadow=true;scene.add(r);}
+// road markings
+for(let i=-360;i<=360;i+=120){for(let n=-350;n<=350;n+=18){let m=new THREE.Mesh(new THREE.PlaneGeometry(.35,7),mat(0xe6d899));m.rotation.x=-Math.PI/2;m.position.set(i,.018,n);scene.add(m);let m2=new THREE.Mesh(new THREE.PlaneGeometry(7,.35),mat(0xe6d899));m2.rotation.x=-Math.PI/2;m2.position.set(n,.018,i);scene.add(m2)}}
+
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
+// city blocks
+const blockColors=[0xd4c7b2,0xb9b4a8,0xb5a99c,0xd1bda1,0xabbcc1];
+for(let bx=-360;bx<=360;bx+=120)for(let bz=-360;bz<=360;bz+=120){if(Math.abs(bx)<15&&Math.abs(bz)<15)continue;const x=bx+(Math.random()*20-10),z=bz+(Math.random()*20-10);let h=18+Math.random()*50;let b=box(55,h,55,mat(blockColors[Math.floor(Math.random()*blockColors.length)]),x,h/2,z);let roof=box(58,2,58,mat(0x4b4d48),x,h+1,z); // roof detail
+  for(let k=0;k<3;k++){let winMat=new THREE.MeshBasicMaterial({color:0xb9d7de});for(let row=4;row<h-3;row+=7)for(let side=-1;side<=1;side+=2){let w=new THREE.Mesh(new THREE.PlaneGeometry(3,3),winMat);w.position.set(x+side*(28),row,z+(Math.random()*35-17));if(side>0)w.rotation.y=-Math.PI/2;else w.rotation.y=Math.PI/2;scene.add(w)}}}
+// landmark supermarket
+function shop(x,z){box(60,14,44,mat(0xdad3c3),x,0,z);box(64,2,48,mat(0x5e6d70),x,14,z);for(let i=-20;i<=20;i+=20){let door=box(8,9,1,mat(0x5c91a1,.2),x+i,0,z+22.2);}
+  const sign=box(38,4,1,mat(0xe9e34f),x,11,z+23);}
+shop(-240,-240);shop(240,240);
+
+// trees
+for(let i=0;i<150;i++){let x=(Math.random()-.5)*700,z=(Math.random()-.5)*700;if(Math.abs(x%120)<28||Math.abs(z%120)<28)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.2,6,7),mat(0x5d4631));trunk.position.set(x,3,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*3,9,7),mat(0x3d6837));crown.position.set(x,8,z);crown.castShadow=true;scene.add(crown)}
+
+// pedestrians
+const people=[];
+function makePerson(x,z){const g=new THREE.Group();const shirt=mat([0x3978bd,0xb84d50,0xe1ae3c,0x5d5d69,0xf1eee5][people.length%5]);const skin=mat(0xc99372);let body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.2,4,7),shirt);body.position.y=1.8;body.castShadow=true;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),skin);head.position.y=3.05;head.castShadow=true;g.add(head);for(let s=-1;s<=1;s+=2){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.9,3,5),mat(0x30343c));leg.position.set(s*.28,.65,0);g.add(leg)}g.position.set(x,0,z);g.userData={vx:0,vz:0,fall:0};scene.add(g);people.push(g);return g}
+for(let i=0;i<28;i++)makePerson((Math.random()-.5)*600,(Math.random()-.5)*600);
+
+// goat
+const goat=new THREE.Group();
+const fur=mat(0xe6dfcf);const dark=mat(0x45423c);const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.4,6,10),fur);body.rotation.z=Math.PI/2;body.position.y=2.1;body.castShadow=true;goat.add(body);const head=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.15,1.55),fur);head.position.set(0,2.7,1.85);head.castShadow=true;goat.add(head);const muzzle=new THREE.Mesh(new THREE.BoxGeometry(.95,.5,.7),dark);muzzle.position.set(0,2.45,2.55);goat.add(muzzle);for(let s=-1;s<=1;s+=2){let horn=new THREE.Mesh(new THREE.ConeGeometry(.16,.9,7),dark);horn.position.set(s*.55,3.7,1.65);horn.rotation.z=s*.45;goat.add(horn);let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.22,1.15,4,6),dark);leg.position.set(s*.72,.65,1.05);leg.name='leg';goat.add(leg);let leg2=leg.clone();leg2.position.z=-1.05;goat.add(leg2)}goat.position.set(0,0,30);scene.add(goat);
+
+// cars
+const cars=[];
+function makeCar(x,z,angle=0,color=0xc4473c){const g=new THREE.Group();const paint=mat(color,.35);let base=new THREE.Mesh(new THREE.BoxGeometry(2.4,1,5),paint);base.position.y=1;base.castShadow=true;g.add(base);let cabin=new THREE.Mesh(new THREE.BoxGeometry(2.1,1,2.4),mat(0x26343a,.15));cabin.position.set(0,1.8,.1);cabin.castShadow=true;g.add(cabin);for(let sx=-1;sx<=1;sx+=2)for(let sz=-1;sz<=1;sz+=2){let w=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.35,12),mat(0x151515));w.rotation.z=Math.PI/2;w.position.set(sx*1.25,.55,sz*1.55);g.add(w)}g.position.set(x,0,z);g.rotation.y=angle;g.userData={speed:0,occupied:false,angle};scene.add(g);cars.push(g);return g}
+for(let i=0;i<12;i++){let side=i%2?120:-120;let z=-330+i*55;makeCar(side,z,side>0?Math.PI:0,[0xc4473c,0x3e73a6,0xe1d89a,0x20272c][i%4]);}
+
+let keys={},yaw=0,pitch=.28,driving=null,started=false,cash=1250;
+const prompt=document.getElementById('prompt'),toast=document.getElementById('toast');
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')toggleDrive();if(e.key.toLowerCase()==='f')attack();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('mousemove',e=>{if(document.pointerLockElement&&started){yaw-=e.movementX*.002;pitch=Math.max(.05,Math.min(.8,pitch-e.movementY*.0015))}});
+renderer.domElement.addEventListener('click',()=>{if(started)renderer.domElement.requestPointerLock()});
+document.getElementById('play').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';renderer.domElement.requestPointerLock();});
+function toastMsg(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>toast.classList.remove('show'),1800)}
+function toggleDrive(){if(driving){driving.userData.occupied=false;driving=null;goat.visible=true;toastMsg('Véhicule quitté');return}let nearest=null,dist=99;for(const c of cars){let d=c.position.distanceTo(goat.position);if(d<dist){dist=d;nearest=c}}if(nearest&&dist<4){driving=nearest;driving.userData.occupied=true;goat.visible=false;toastMsg('À bord')}}
+function attack(){let victim=null,bd=3.5;for(const p of people){if(p.userData.fall>0)continue;let d=p.position.distanceTo(goat.position);if(d<bd){bd=d;victim=p}}if(victim){victim.userData.fall=1;victim.rotation.z=-1.2;victim.userData.vx=(victim.position.x-goat.position.x)*.08;victim.userData.vz=(victim.position.z-goat.position.z)*.08;cash+=25;document.getElementById('cash').textContent='$ '+cash.toLocaleString();toastMsg('CHAOS +25');} }
+
+// touch controls
+let touchMove={x:0,y:0},lookTouch={x:0,y:0};
+function stick(el,vec){let active=false;el.addEventListener('touchstart',e=>{active=true;e.preventEvent?.()},{passive:false});el.addEventListener('touchmove',e=>{if(!active)return;let r=el.getBoundingClientRect(),t=e.touches[0];vec.x=(t.clientX-(r.left+r.width/2))/(r.width/2);vec.y=(t.clientY-(r.top+r.height/2))/(r.height/2);e.preventDefault()},{passive:false});el.addEventListener('touchend',()=>{active=false;vec.x=0;vec.y=0})}stick(document.getElementById('stickL'),touchMove);stick(document.getElementById('stickR'),lookTouch);document.getElementById('actE').ontouchstart=e=>{e.preventDefault();toggleDrive()};document.getElementById('actF').ontouchstart=e=>{e.preventDefault();attack()};
+
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/16.67,3);last=now;
+  yaw+=lookTouch.x*.035;pitch=Math.max(.05,Math.min(.8,pitch-lookTouch.y*.025));lookTouch.x*=.7;lookTouch.y*=.7;
+  let forward=(keys.w||keys.arrowup)?1:touchMove.y<-.15?-touchMove.y:0;let back=(keys.s||keys.arrowdown)?1:touchMove.y>.15?touchMove.y:0;let left=(keys.a||keys.arrowleft)?1:0;let right=(keys.d||keys.arrowright)?1:0;let moveX=(touchMove.x||right-left),moveZ=back-forward;
+  if(driving){let acc=(forward-back)*.25*dt;if(keys.arrowup||keys.w)acc=.25*dt;if(keys.arrowdown||keys.s)acc=-.18*dt;driving.userData.speed+=acc;driving.userData.speed*=.96;driving.userData.speed=Math.max(-.9,Math.min(1.3,driving.userData.speed));let steer=(left-right)||-touchMove.x*.7;if(Math.abs(driving.userData.speed)>0.05)driving.rotation.y+=steer*.025*dt*Math.sign(driving.userData.speed);driving.translateZ(driving.userData.speed*dt);driving.position.x=Math.max(-480,Math.min(480,driving.position.x));driving.position.z=Math.max(-480,Math.min(480,driving.position.z));for(const p of people){if(p.position.distanceTo(driving.position)<3){p.userData.fall=1;p.rotation.z=-1.2;p.userData.vx=(p.position.x-driving.position.x)*.12;p.userData.vz=(p.position.z-driving.position.z)*.12;cash+=50}} } else if(moveX||moveZ){let sin=Math.sin(yaw),cos=Math.cos(yaw);let dx=cos*moveX-sin*(-moveZ),dz=-sin*moveX-cos*(-moveZ);let run=keys.shift?1.7:1;goat.position.x+=dx*.13*run*dt;goat.position.z+=dz*.13*run*dt;let target=Math.atan2(dx,dz);let diff=((target-goat.rotation.y+Math.PI)%(Math.PI*2))-Math.PI;goat.rotation.y+=diff*.18*dt; }goat.position.x=Math.max(-480,Math.min(480,goat.position.x));goat.position.z=Math.max(-480,Math.min(480,goat.position.z));
+  for(const p of people){if(p.userData.fall>0){p.position.x+=p.userData.vx*dt;p.position.z+=p.userData.vz*dt;p.userData.vx*=.92;p.userData.vz*=.92;p.userData.fall+=.015*dt;if(p.userData.fall>8){p.rotation.z*=.9;if(p.userData.fall>12)p.userData.fall=0;}}else{p.userData.walk=(p.userData.walk||0)+.02*dt;if(p.position.distanceTo(goat.position)<4){let dx=p.position.x-goat.position.x,dz=p.position.z-goat.position.z,pd=Math.hypot(dx,dz)||1;p.position.x+=dx/pd*.025*dt;p.position.z+=dz/pd*.025*dt}}}
+  const target=driving?driving.position:goat.position;if(driving)goat.position.copy(target);let dist=14/Math.max(.7,pitch*1.8);camera.position.set(target.x-Math.sin(yaw)*dist,target.y+7+pitch*12,target.z-Math.cos(yaw)*dist);camera.lookAt(target.x,target.y+2,target.z);
+  let near=driving?null:null;for(const c of cars){if(!driving&&c.position.distanceTo(goat.position)<4){near=c;break}}prompt.className=near?'show':'';prompt.textContent=near?'E — Conduire':'';
+  document.getElementById('mapgrid').style.transform=`translate(${target.x*.15}px,${target.z*.15}px)`;
+  renderer.render(scene,camera)}requestAnimationFrame(animate);
+</script>
+</body></html>
