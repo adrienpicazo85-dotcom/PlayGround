@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9bd5c8">
+  <meta name="description" content="Un bac à sable de chèvre complètement déjanté dans le village de Bêêville.">
+  <title>BÊÊVILLE — Le chaos a des cornes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world" aria-label="Monde 3D de Bêêville"></canvas>
+    <div class="grain"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Bêêville"><span class="brand-icon">🐐</span><span>BÊÊVILLE<small>LE CHAOS A DES CORNES</small></span></a>
+      <div class="score-pill"><span class="sparkle">✦</span><span id="score">000000</span><small>POINTS DE BÊÊTISE</small></div>
+      <button class="sound-button" id="sound-toggle" aria-label="Activer ou couper le son">♫ <span>SON ON</span></button>
+    </header>
+
+    <section class="mission-card" id="mission-card">
+      <div class="eyebrow"><span class="live-dot"></span> PETIT DÉFI DU MOMENT</div>
+      <div class="mission-title" id="mission-title">Le grand ménage</div>
+      <div class="mission-row"><span id="mission-desc">Renverse 3 objets du quotidien</span><span class="mission-count" id="mission-count">0 / 3</span></div>
+      <div class="progress-track"><i id="mission-progress"></i></div>
+      <div class="reward">✦ <span id="mission-reward">+250</span> points bonus</div>
+    </section>
+
+    <div class="location"><span class="location-pin">⌖</span><span id="location-name">PLACE DU BOUC</span><span class="location-divider">/</span><span class="location-sub">BÊÊVILLE, 11:42</span></div>
+
+    <aside class="event-toast" id="toast"><span class="toast-icon">💥</span><div><b id="toast-title">BÊÊ !</b><small id="toast-text">La ville est à toi.</small></div></aside>
+
+    <div class="combo" id="combo"><span>COMBO</span><b id="combo-count">x2</b></div>
+
+    <div class="crosshair" id="crosshair"><span></span></div>
+
+    <div class="controls-hint" id="controls-hint"><kbd>WASD</kbd> se déplacer <i>·</i> <kbd>ESPACE</kbd> sauter <i>·</i> <kbd>CLIC</kbd> coup de tête <i>·</i> <kbd>Q</kbd> langue <i>·</i> <kbd>E</kbd> agripper</div>
+
+    <div class="touch-controls" aria-label="Commandes tactiles">
+      <div class="touch-pad"><button data-move="forward" aria-label="Avancer">▲</button><div><button data-move="left" aria-label="Gauche">◀</button><button data-move="back" aria-label="Reculer">▼</button><button data-move="right" aria-label="Droite">▶</button></div></div>
+      <div class="touch-actions"><button id="touch-jump">SAUT</button><button id="touch-lick">LANGUE</button><button id="touch-bonk">BOUM</button></div>
+    </div>
+
+    <section class="intro" id="intro">
+      <div class="intro-backdrop"></div>
+      <div class="intro-content">
+        <div class="intro-kicker"><span>✦</span> SIMULATEUR DE CHÈVRE NON CERTIFIÉ <span>✦</span></div>
+        <h1>LA VILLE<br>EST À <em>TOI.</em></h1>
+        <p>Un village paisible. Une chèvre pas du tout paisible.<br>Tu connais la suite.</p>
+        <button id="play-button" class="play-button"><span>ENTRER DANS LE BAZAR</span><b>↗</b></button>
+        <div class="intro-foot"><span>UN BAC À SABLE 100% LIBRE</span><i></i><span>AUCUNE CHÈVRE N'A ÉTÉ CONSULTÉE</span></div>
+      </div>
+      <div class="intro-goat" aria-hidden="true">🐐</div>
+      <div class="intro-sticker">BEÊÊÊ<br><small>MODE<br>CHAOS</small></div>
+    </section>
+
+    <div class="pause-overlay" id="pause-overlay"><div><span>⏸</span><h2>PAUSE CHÈVRE</h2><p>Le bazar peut attendre.</p><button id="resume-button">REPRENDRE</button></div></div>
+    <footer class="footer"><span>UN PETIT COIN DE PARADIS (POUR L'INSTANT)</span><span id="weather">☀ 21° · VENT DE BÊÊ</span></footer>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
